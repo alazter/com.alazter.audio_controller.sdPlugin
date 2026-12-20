@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v0.3.9] - 2026-12-20
+
+### Added / Adicionado
+- **[English]** **Automatic Saved Volume Restore on App Launch:** Automatically restores the last saved volume when an application or game opens its audio session after being closed for more than 30 seconds, without overriding manual adjustments while the app remains open.
+- **[Português]** **Restauração Automática do Último Volume Salvo:** Restaura automaticamente o último volume salvo quando um aplicativo ou jogo abre sua sessão de áudio após ficar fechado por mais de 30 segundos, sem sobrescrever ajustes feitos enquanto o app está aberto.
+
+---
+
 ## [v0.3.8] - 2026-08-17
 
 ### Fixed / Corrigido

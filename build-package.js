@@ -15,8 +15,11 @@ const PACKAGE_PATH = path.join(__dirname, OUTPUT_FILE_NAME);
 
 // Localizar a pasta GitHub subindo os níveis necessários de forma segura
 let parentDir = path.join(__dirname, '..');
-if (path.basename(parentDir).toLowerCase() === 'projetos') {
-    parentDir = path.join(parentDir, '..'); // Sobe mais um nível se estiver dentro de 'Projetos'
+while (parentDir !== path.dirname(parentDir) && path.basename(parentDir).toLowerCase() !== 'github') {
+    parentDir = path.join(parentDir, '..');
+}
+if (path.basename(parentDir).toLowerCase() !== 'github') {
+    parentDir = path.join(__dirname, '..');
 }
 const RELEASES_DIR = path.join(parentDir, 'Releases', PLUGIN_NAME, VERSION);
 const FINAL_RELEASE_PATH = path.join(RELEASES_DIR, OUTPUT_FILE_NAME);

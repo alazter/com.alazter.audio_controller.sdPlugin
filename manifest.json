@@ -23,16 +23,16 @@
       "Controllers": [
         "Knob"
       ],
-      "Name": "Audio Controller [Alazter] v0.3.8",
-      "Tooltip": "Audio Controller [Alazter] v0.3.8",
+      "Name": "Audio Controller [Alazter] v0.3.9",
+      "Tooltip": "Audio Controller [Alazter] v0.3.9",
       "PropertyInspectorPath": "./propertyInspector/custom/index.html"
     }
   ],
-  "Version": "0.3.6",
-  "Name": "Audio Controller [Alazter] v0.3.6",
+  "Version": "0.3.9",
+  "Name": "Audio Controller [Alazter] v0.3.9",
   "Icon": "static/img/App-logo.png",
   "CategoryIcon": "static/img/App-logo.png",
-  "Category": "Audio Controller [Alazter] v0.3.6",
+  "Category": "Audio Controller [Alazter] v0.3.9",
   "Description": "Control multiple applications volume with one knob.",
   "CodePath": "run.bat",
   "CodePathWin": "run.bat",

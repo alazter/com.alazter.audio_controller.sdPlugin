@@ -912,6 +912,28 @@ function connect() {
 
 // Background loop para checar foco da janela e sincronizar volume de forma eficiente
 let volumeCheckCounter = 0;
+
+// v0.3.9: restaura o último volume salvo quando um app/jogo abre a sessão de áudio.
+// Guarda quando cada processo foi visto pela última vez; só reaplica se ele sumiu por mais de 30 s
+// (fechou e abriu de novo), para não sobrescrever ajustes feitos com o app aberto.
+const restoredSessions = new Map(); // nome do processo -> timestamp da última vez visto
+const RESTORE_FORGET_MS = 30000;
+
+async function restoreSavedVolumes(activeAudioProcesses) {
+    const now = Date.now();
+    for (const proc of activeAudioProcesses) {
+        if (!restoredSessions.has(proc)) {
+            const saved = profiles[proc] ? profiles[proc].lastVolume : undefined;
+            if (typeof saved === 'number' && saved >= 0 && saved <= 100 && !blacklist.includes(proc)) {
+                try { await ipc.sendCmd(`${proc} ${saved}`); } catch (e) {}
+            }
+        }
+        restoredSessions.set(proc, now);
+    }
+    for (const [proc, lastSeen] of restoredSessions) {
+        if (now - lastSeen > RESTORE_FORGET_MS) restoredSessions.delete(proc);
+    }
+}
 setInterval(async () => {
     const knobContexts = Object.keys(activeKnobs);
     if (knobContexts.length === 0) return;
@@ -925,6 +947,8 @@ setInterval(async () => {
                 activeAudioProcesses = listStdout.trim().split(',').map(p => p.toLowerCase());
             }
         } catch(e) {}
+
+        try { await restoreSavedVolumes(activeAudioProcesses); } catch(e) {}
 
         // Invalidação dinâmica de cache de caminhos não encontrados (v0.3.1)
         for (const proc of activeAudioProcesses) {
