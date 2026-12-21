@@ -11,18 +11,9 @@ const OUTPUT_FILE_NAME = 'com.alazter.audio_controller.sdPlugin';
 const TEMP_DIR = path.join(__dirname, 'temp_build');
 const TARGET_DIR = path.join(TEMP_DIR, PLUGIN_NAME);
 const ZIP_PATH = path.join(__dirname, 'com.alazter.audio_controller.zip');
-const PACKAGE_PATH = path.join(__dirname, OUTPUT_FILE_NAME);
-
-// Localizar a pasta GitHub subindo os níveis necessários de forma segura
-let parentDir = path.join(__dirname, '..');
-while (parentDir !== path.dirname(parentDir) && path.basename(parentDir).toLowerCase() !== 'github') {
-    parentDir = path.join(parentDir, '..');
-}
-if (path.basename(parentDir).toLowerCase() !== 'github') {
-    parentDir = path.join(__dirname, '..');
-}
-const RELEASES_DIR = path.join(parentDir, 'Releases', PLUGIN_NAME, VERSION);
-const FINAL_RELEASE_PATH = path.join(RELEASES_DIR, OUTPUT_FILE_NAME);
+const ASSETS_DIR = path.join(__dirname, 'assets');
+const LOCAL_ASSETS_PATH = path.join(ASSETS_DIR, OUTPUT_FILE_NAME);
+const LEGACY_ROOT_PACKAGE_PATH = path.join(__dirname, OUTPUT_FILE_NAME);
 
 console.log(`🚀 Iniciando empacotamento do plugin (${VERSION})...`);
 
@@ -33,8 +24,8 @@ if (fs.existsSync(TEMP_DIR)) {
 if (fs.existsSync(ZIP_PATH)) {
     fs.rmSync(ZIP_PATH, { force: true });
 }
-if (fs.existsSync(PACKAGE_PATH)) {
-    fs.rmSync(PACKAGE_PATH, { force: true });
+if (fs.existsSync(LEGACY_ROOT_PACKAGE_PATH)) {
+    fs.rmSync(LEGACY_ROOT_PACKAGE_PATH, { force: true });
 }
 
 // Criar estrutura de pastas
@@ -87,21 +78,13 @@ try {
     // 1. Compactar como .zip primeiro (exigido pelo PowerShell Compress-Archive)
     execSync(`powershell -Command "Compress-Archive -Path '${TARGET_DIR}\\*' -DestinationPath '${ZIP_PATH}' -Force"`);
     
-    // 2. Renomear o .zip para o arquivo final .SDPlugin
-    fs.renameSync(ZIP_PATH, PACKAGE_PATH);
-    console.log(`✨ Arquivo .SDPlugin gerado com sucesso: ${PACKAGE_PATH}`);
-    
-    // ---- ORGANIZAR E SALVAR NA PASTA DE RELEASES ----
-    console.log(`🚚 Copiando instalador para o diretório de Releases organizado...`);
-    fs.mkdirSync(RELEASES_DIR, { recursive: true });
-    fs.copyFileSync(PACKAGE_PATH, FINAL_RELEASE_PATH);
-    console.log(`✅ Lançamento local organizado e copiado com sucesso para: ${FINAL_RELEASE_PATH}`);
-    
-    // ---- COPIAR PARA A PASTA DE ASSETS DO REPOSITÓRIO ----
-    console.log(`📂 Copiando para a pasta assets local do repositório...`);
-    const LOCAL_ASSETS_PATH = path.join(__dirname, 'assets', OUTPUT_FILE_NAME);
-    fs.copyFileSync(PACKAGE_PATH, LOCAL_ASSETS_PATH);
-    console.log(`✅ Copiado com sucesso para assets: ${LOCAL_ASSETS_PATH}`);
+    // 2. Mover o .zip renomeado para .sdPlugin diretamente na pasta assets do repositório
+    fs.mkdirSync(ASSETS_DIR, { recursive: true });
+    if (fs.existsSync(LOCAL_ASSETS_PATH)) {
+        fs.rmSync(LOCAL_ASSETS_PATH, { force: true });
+    }
+    fs.renameSync(ZIP_PATH, LOCAL_ASSETS_PATH);
+    console.log(`✨ Arquivo .sdPlugin gerado com sucesso em assets: ${LOCAL_ASSETS_PATH}`);
     
 } catch (error) {
     console.error("❌ Erro ao compactar/organizar arquivos:", error);
